@@ -1,18 +1,17 @@
 import { eventTarget, Types } from '@cornerstonejs/core';
-import { Enums, annotation } from '@cornerstonejs/tools';
+import { Enums, annotation, cancelActiveManipulations } from '@cornerstonejs/tools';
 import { DicomMetadataStore } from '@ohif/core';
 
 import * as CSExtensionEnums from './enums';
 import { toolNames } from './initCornerstoneTools';
 import { onCompletedCalibrationLine } from './tools/CalibrationLineTool';
+import getActiveViewportEnabledElement from './utils/getActiveViewportEnabledElement';
 import measurementServiceMappingsFactory from './utils/measurementServiceMappings/measurementServiceMappingsFactory';
 import getSOPInstanceAttributes from './utils/measurementServiceMappings/utils/getSOPInstanceAttributes';
 import {
   setAnnotationLabel,
   triggerAnnotationRenderForViewportIds,
 } from '@cornerstonejs/tools/utilities';
-import getActiveViewportEnabledElement from './utils/getActiveViewportEnabledElement';
-
 const { CORNERSTONE_3D_TOOLS_SOURCE_NAME, CORNERSTONE_3D_TOOLS_SOURCE_VERSION } = CSExtensionEnums;
 const { removeAnnotation } = annotation.state;
 const csToolsEvents = Enums.Events;
@@ -473,6 +472,9 @@ const connectMeasurementServiceToTools = (
       if (source?.name && source.name !== CORNERSTONE_3D_TOOLS_SOURCE_NAME) {
         return;
       }
+      const viewport = getActiveViewportEnabledElement(viewportGridService)?.viewport;
+      const element = viewport?.element;
+      cancelActiveManipulations(element);
       removeAnnotation(removedMeasurementId);
       const renderingEngine = cornerstoneViewportService.getRenderingEngine();
       // Note: We could do a better job by triggering the render on the
